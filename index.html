@@ -246,7 +246,7 @@ function draw(){
  $('pie').firstElementChild.setAttribute('aria-label','Kuchendiagramm: '+[...parts.map(p=>p.name+' '+eur(p.v)),...(s.put?['weggelegt '+eur(s.put)]:[]),'übrig '+eur(Math.max(0,s.left))].join(', '));
  const d=new Date(),rest=new Date(d.getFullYear(),d.getMonth()+1,0).getDate()-d.getDate()+1;
  const lay=s.left>0&&(month<today().slice(0,7)?s.es.length>0:cur&&rest===1);$('pill').disabled=!lay;$('pill').classList.toggle('do',lay);
- $('pill').textContent=lay?eur(s.left)+' weglegen':s.left<0?'Dein Budget ist aufgebraucht':!cur?(month>today()?'Der Monat kommt noch':'Monat abgeschlossen'):rest===1?'Heute ist der letzte Tag':`${eur(Math.floor(s.left/rest))} pro Tag, noch ${rest} Tage`;
+ $('pill').textContent=lay?'Geld weglegen':s.left<0?'Dein Budget ist aufgebraucht':!cur?(month>today()?'Der Monat kommt noch':'Monat abgeschlossen'):rest===1?'Heute ist der letzte Tag':`${eur(Math.floor(s.left/rest))} pro Tag, noch ${rest} Tage`;
  $('flow').innerHTML=`<button data-a="out"><span>Ausgegeben</span><b class="num">${eur(s.spent)}</b></button><button data-a="in" aria-pressed="${sel==='in'}"><span>Bekommen</span><b class="num ${s.got?'in':''}">${s.got?'+':''}${eur(s.got)}</b></button>`;
  $('ch').hidden=!parts.length&&!s.put&&!s.took;
  const mv=(t,v)=>`<button class="row" data-c="spar"><span class="tile" style="--c:#a9a9b3">${ic('piggy-bank')}</span><span class="tx">${t}</span><b>${v}</b></button>`;
@@ -275,7 +275,7 @@ function piggy(){
  $('sn').textContent=eur(b);$('take').disabled=b<=0;
  const y=total(all.filter(e=>e.dir==='in'&&e.date.startsWith(cm)));$('ss').textContent=y?`${eur(y)} im ${monthName(cm)} weggelegt`:all.length?`Im ${monthName(cm)} noch nichts weggelegt`:'Leg los, wenn am Monatsende Geld übrig ist';
  const offers=[pm,cm].map(m=>[m,stats(m)]).filter(([m,s])=>s.left>0&&(m===cm||s.es.length));let last='';
- $('v3').innerHTML=offers.map(([m,s])=>`<button class="row offer" data-o="${m}"><span class="tx">${eur(s.left)}<small>im ${monthName(m)} noch übrig</small></span><em>Weglegen</em></button>`).join('')+`<div class="head"><h2>Notizen</h2></div>`+
+ $('v3').innerHTML=offers.map(([m,s])=>`<button class="row offer" data-o="${m}"><span class="tx">Vom ${monthName(m)} weglegen<small>Noch ${eur(s.left)} übrig</small></span><em>Betrag eingeben</em></button>`).join('')+`<div class="head"><h2>Notizen</h2></div>`+
   (all.map(e=>{const i=e.dir==='in',m=e.date.slice(0,7),h=m!==last?`<div class="day">${day(m).toLocaleDateString('de-DE',{month:'long',year:'numeric'})}</div>`:'';last=m;
    const sub=day(e.date).toLocaleDateString('de-DE',{day:'numeric',month:'short'})+(e.month?(i?', aus dem ':', ins ')+monthName(e.month)+'-Budget':'');
    return h+`<button class="row" data-id="${esc(e.id)}"><span class="tile">${ic(i?'piggy-bank':'hand-coins')}</span><span class="tx">${esc(e.note||(i?'Weggelegt':'Entnommen'))}<small>${esc(sub)}</small></span><b class="${i?'in':''}">${i?'+':'−'}${eur(e.amt)}</b></button>`}).join('')||`<p class="empty">Noch nichts angespart.<br>Hast du schon Erspartes? Tippe auf „Weglegen“ und schalte den Budget-Schalter aus.</p>`)}
@@ -331,7 +331,7 @@ $('set').onclick=e=>{if(e.target===$('set')&&e.clientY<$('set').getBoundingClien
 /* Navigation */
 $('plus').onclick=()=>open(view===3?'save':sel==='in'?'in':'out');$('t3').onclick=()=>tab(3);
 $('put').onclick=()=>open('save');$('take').onclick=()=>open('take');$('link').onclick=()=>{link=!link;$('err').hidden=true;linkText()};
-const offer=m=>open('save',null,stats(m).left,m);$('pill').onclick=()=>offer(month);
+const offer=m=>open('save',null,null,m);$('pill').onclick=()=>offer(month);
 $('v3').onclick=e=>{const o=e.target.closest('[data-o]'),b=e.target.closest('[data-id]'),x=b&&docs.find(d=>d.id===b.dataset.id);if(o)offer(o.dataset.o);else if(x)open(x.dir==='in'?'save':'take',x)};$('gear').onclick=()=>$('set').showModal();
 $('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
 $('prev').onclick=()=>go(addM(month,-1));$('next').onclick=()=>go(addM(month,1));$('all').onclick=()=>{sel=null;draw()};
